@@ -17,6 +17,10 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:#fff;background:rgba
  padding:13px 15px;outline:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 input:focus,textarea:focus{border-color:rgba(255,255,255,.45);box-shadow:0 0 14px rgba(255,255,255,.15)}
 input::placeholder,textarea::placeholder{color:rgba(255,255,255,.35)}
+.fgid{display:flex;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding-left:16px}
+.fgid:focus-within{border-color:rgba(255,255,255,.45);box-shadow:0 0 14px rgba(255,255,255,.15)}
+.fgid span{font-weight:700;letter-spacing:3px;font-size:16px;color:#fff;flex:none}
+.fgid input{border:0;background:transparent;box-shadow:none!important;padding-left:2px;letter-spacing:3px;font-weight:700;text-transform:uppercase}
 .btn{display:block;width:100%;text-align:center;font:inherit;font-weight:700;font-size:16px;padding:15px;border:0;border-radius:18px;background:#fff;color:#0b0b0f;
  cursor:pointer;box-shadow:0 0 24px rgba(255,255,255,.28)}
 .btn:disabled{opacity:.6;cursor:wait}
@@ -70,7 +74,7 @@ h1{font-size:28px;font-weight:600}
   <div class="muted" style="text-align:center;font-size:14px;margin-bottom:30px">Pick the songs for your wedding film</div>
   <form class="glass" style="padding:26px 22px" onsubmit="login(event)">
    <div class="lb">Your name</div><input id="nm" autocomplete="name" placeholder="Ravi & Anu" style="margin-bottom:18px">
-   <div class="lb">Unique ID</div><input id="cid" placeholder="FG-XXXXX" autocapitalize="characters" style="letter-spacing:3px;font-weight:700">
+   <div class="lb">Unique ID</div><div class="fgid"><span>FG-</span><input id="cid" placeholder="XXXXX" maxlength="8" autocapitalize="characters" autocomplete="off"></div>
    <div class="muted" style="font-size:12px;margin:8px 0 20px 2px">This ID works for 24 hours only</div>
    <button class="btn" id="go">Open my songs</button>
    <div class="err" id="loginErr"></div>
@@ -156,7 +160,8 @@ function show(id) { ['login', 'pick', 'ask', 'sending', 'done'].forEach(function
 
 function login(ev) {
   ev.preventDefault();
-  var n = document.getElementById('nm').value.trim(), id = document.getElementById('cid').value.trim().toUpperCase();
+  var n = document.getElementById('nm').value.trim(), id = document.getElementById('cid').value.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^FG(?=.{5}$)/, '');
+  id = id ? 'FG-' + id : '';
   var er = document.getElementById('loginErr'); er.textContent = '';
   if (!id) { er.textContent = 'Type the ID from the WhatsApp message.'; return; }
   if (!n) { er.textContent = 'Type your name.'; return; }
