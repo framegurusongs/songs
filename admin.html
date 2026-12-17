@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameGuru Song Portal - Admin</title>
+<meta name="robots" content="noindex">
+<style>html,body{margin:0;height:100%;background:#000;color:#888;font:14px sans-serif}iframe{border:0;width:100%;height:100%;display:block}p{padding:40px;text-align:center}</style></head>
+<body><script>
+// the admin key comes after # in the address: it is never sent to GitHub and is not stored in this page
+var k = location.hash.slice(1).replace(/[^A-Za-z0-9]/g, "");
+if (k) { var f = document.createElement("iframe"); f.src = "https://script.google.com/macros/s/AKfycby_QAtiPvOGmFXoSi2p2cry0jOx9a9yX5AC-hBYAJjbGokIQ12pf4T4VqDE1_N0pmNY/exec?admin=" + k; f.allow = "clipboard-write"; f.title = "Song Portal - Admin"; document.body.appendChild(f); }
+else document.body.innerHTML = "<p>Open the admin panel from the FG Song Portal app on your desktop.</p>";
+</script></body></html>
