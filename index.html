@@ -361,7 +361,7 @@ function loadYT() {
 window.onYouTubeIframeAPIReady = function () { if (P.open && P.want) startYT(); };
 
 function openPlayer(s, c, lang) {
-  P.song = s; P.c = c; P.lang = lang; P.goalAt = 0; P.drag = false; P.want = ytId(s.link);
+  P.song = s; P.c = c; P.lang = lang; P.goalAt = 0; P.drag = false; P.ad = false; $('pctl').style.opacity = ''; P.want = ytId(s.link);
   var ig = igCode(s.link);
   $('pTitle').textContent = s.title;
   $('pSub').textContent = [s.channel, lang].filter(Boolean).join(' · ');
@@ -417,16 +417,29 @@ function setTime(now, all) {
   var k = $('seek'); k.max = all || 100; k.value = now; k.style.setProperty('--p', (all ? Math.min(100, now / all * 100) : 0) + '%');
 }
 function songPos() { return Date.now() - P.goalAt < 1200 ? P.goal : P.yt.getCurrentTime() || 0; }
-function tickSong() { if (P.open && P.ready && !P.drag && P.yt.getDuration) setTime(songPos(), P.yt.getDuration() || 0); }
+function tickSong() {
+  if (!P.open || !P.ready || !P.yt.getDuration) return;
+  // while YouTube shows an ad the state stays -1 but its clock runs: the time is the ad's, not the song's
+  var st = P.yt.getPlayerState();
+  if (st === -1 && P.yt.getCurrentTime() > 0.3) setAd(true); else if (st === 1) setAd(false);
+  if (P.ad) { setTime(0, P.yt.getDuration() || 0); return; }
+  if (!P.drag) setTime(songPos(), P.yt.getDuration() || 0);
+}
+function setAd(on) {
+  if (P.ad === on) return;
+  P.ad = on; $('pctl').style.opacity = on ? .35 : '';
+  if (on) { clearTimeout(P.wait); P.drag = false; $('pmsg').textContent = 'YouTube is showing an ad. Press Skip on the video when you see it, then the song starts.'; }
+  $('pmsg').classList.toggle('hide', !on);
+}
 function seekSong(t) {
-  if (!P.ready) return;
+  if (!P.ready || P.ad) return;
   var all = P.yt.getDuration() || 0; if (!all) return;
   P.goal = Math.max(0, Math.min(all - 1, t)); P.goalAt = Date.now();
   P.yt.seekTo(P.goal, true); setTime(P.goal, all);
 }
-function jump(d) { if (P.ready) seekSong(songPos() + d); }
-function playPause() { if (!P.ready) return; if (P.yt.getPlayerState() === 1) P.yt.pauseVideo(); else P.yt.playVideo(); }
-$('seek').oninput = function () { if (!P.ready) return; P.drag = true; setTime(+this.value, P.yt.getDuration() || 0); };
+function jump(d) { if (P.ready && !P.ad) seekSong(songPos() + d); }
+function playPause() { if (!P.ready || P.ad) return; if (P.yt.getPlayerState() === 1) P.yt.pauseVideo(); else P.yt.playVideo(); }
+$('seek').oninput = function () { if (!P.ready || P.ad) return; P.drag = true; setTime(+this.value, P.yt.getDuration() || 0); };
 $('seek').onchange = function () { P.drag = false; seekSong(+this.value); };
 
 function pickLabel() { $('pick1').textContent = isOn(P.c, P.song) ? '✓ Chosen (press to remove)' : 'Choose this song'; }
