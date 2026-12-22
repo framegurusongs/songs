@@ -94,7 +94,8 @@ h1{font-size:28px;font-weight:600}
 .sheet details{border-bottom:1px solid rgba(255,255,255,.1)}.sheet summary{list-style:none;display:flex;justify-content:space-between;gap:12px;padding:13px 2px;font-size:15px;font-weight:600;cursor:pointer}
 .sheet summary::-webkit-details-marker{display:none}.sheet summary::after{content:"+";color:#f28c28;font-size:20px;line-height:20px;flex:none}.sheet details[open] summary::after{content:"\2212"}
 .sheet details p{font-size:14px;line-height:1.55;color:rgba(255,255,255,.72);padding:0 2px 14px}
-.call{display:flex;gap:10px}.call a{flex:1;text-align:center;font-size:16px;font-weight:700;padding:13px 6px;border-radius:14px;color:#0b0b0f;background:#fff;text-decoration:none}
+.sheet .need{margin-top:20px;border:0;border-radius:16px;background:#e5252a;overflow:hidden}.sheet .need summary{padding:15px 16px;font-size:16px;font-weight:700;color:#fff}.sheet .need summary::after{color:#fff}
+.call{display:flex;gap:10px;padding:0 12px 12px}.call a{flex:1;text-align:center;font-size:16px;font-weight:700;padding:13px 6px;border-radius:14px;color:#0b0b0f;background:#fff;text-decoration:none}
 #noteTxt{min-height:150px;resize:vertical;line-height:1.5;display:block}
 .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}.r:last-child{border:0}.r span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r em{font-style:normal;font-size:12px;color:rgba(255,255,255,.55);flex:none}
 </style></head>
@@ -190,8 +191,8 @@ h1{font-size:28px;font-weight:600}
  <details><summary>Can I change my songs after I submit?</summary><p>No. The songs are final after you submit. If there is a problem, contact us.</p></details>
  <details><summary>Will the full song be in my video?</summary><p>The editor may cut or change parts of the song to match your video. We ask you about this before you submit.</p></details>
  <details><summary>What can I write in the note?</summary><p>Anything you want in your video. For example, moments to keep, people to show more, or slow motion. You can write in any language.</p></details>
- <div class="lb" style="margin:20px 2px 10px">Still need help? Call us</div>
- <div class="call"><a href="tel:7483976137">7483976137</a><a href="tel:7483746137">7483746137</a></div>
+ <details class="need" ontoggle="if (this.open) this.scrollIntoView({ block: 'nearest' })"><summary>Still need help? Call us</summary>
+  <div class="call"><a href="tel:7483976137">7483976137</a><a href="tel:7483746137">7483746137</a></div></details>
  <div class="muted" style="font-size:12px;text-align:center;margin-top:12px">Team FrameGuru Production</div>
 </div>
 
@@ -496,7 +497,7 @@ var helpOpen = false;
 function openHelp() {
   if (helpOpen) return;
   helpOpen = true; try { history.pushState({ help: 1 }, ''); } catch (e) { P.noHist = true; }
-  $('helpShade').classList.remove('hide'); $('help').classList.remove('hide'); $('help').scrollTop = 0; document.body.style.overflow = 'hidden';
+  $('helpShade').classList.remove('hide'); $('help').classList.remove('hide'); $('help').querySelectorAll('details').forEach(function (d) { d.open = false; }); $('help').scrollTop = 0; document.body.style.overflow = 'hidden';
 }
 function closeHelp() { if (!helpOpen) return; hideHelp(); if (!P.noHist) { P.skipPop++; history.back(); } }
 function hideHelp() { helpOpen = false; $('helpShade').classList.add('hide'); $('help').classList.add('hide'); document.body.style.overflow = ''; }
