@@ -79,9 +79,11 @@ h1{font-size:28px;font-weight:600}
 #seek::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;border:0}
 #seek::-moz-range-track{height:6px;border-radius:4px;background:rgba(255,255,255,.2)}#seek::-moz-range-progress{height:6px;border-radius:4px;background:#f28c28}#seek::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:0}
 .tm{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.6)}
-.ctl{display:flex;justify-content:center;align-items:center;gap:26px;margin:2px 0 14px}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:6px;max-width:330px;margin:4px auto 14px}
+#pctl.off #seek,#pctl.off .tm,#pctl.off .j,#pctl.off .big{display:none}#pctl.off .ctl{justify-content:center;gap:26px}
+#pctl.ad #seek,#pctl.ad .tm,#pctl.ad .j,#pctl.ad .big{opacity:.35}
 .ctl button{font:inherit;color:#fff;cursor:pointer}
-.sk{width:62px;height:54px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px!important;font-weight:600;gap:2px}.sk svg{width:20px;height:16px;fill:#fff}
+.sk{width:48px;height:44px;padding:0;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px!important;font-weight:600;gap:2px}.sk svg{width:16px;height:13px;fill:#fff}.sk.n{background:none;border-color:transparent}.sk.n svg{width:20px;height:18px}
 .big{width:66px;height:66px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center}.big svg{width:24px;height:24px;fill:#0b0b0f}
 #pmsg{font-size:13px;line-height:1.5;color:#ffd77a;margin:10px 0 12px}#pmsg a{display:inline-block;margin-top:8px}
 #noteTxt{min-height:150px;resize:vertical;line-height:1.5;display:block}
@@ -179,9 +181,11 @@ h1{font-size:28px;font-weight:600}
  <div id="pctl">
   <input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Song position">
   <div class="tm"><span id="tNow">0:00</span><span id="tAll">0:00</span></div>
-  <div class="ctl"><button type="button" class="sk" aria-label="10 seconds back" onclick="jump(-10)"><svg viewBox="0 0 20 16"><path d="M10 1v14L1 8zM19 1v14L10 8z"/></svg>10 sec</button>
+  <div class="ctl"><button type="button" class="sk n" aria-label="Previous song" onclick="otherSong(-1)"><svg viewBox="0 0 20 16"><path d="M18 1v14L6 8zM2 1h3v14H2z"/></svg>Back</button>
+   <button type="button" class="sk j" aria-label="10 seconds back" onclick="jump(-10)"><svg viewBox="0 0 20 16"><path d="M10 1v14L1 8zM19 1v14L10 8z"/></svg>10 sec</button>
    <button type="button" class="big" id="pp" aria-label="Play or pause" onclick="playPause()"></button>
-   <button type="button" class="sk" aria-label="10 seconds front" onclick="jump(10)"><svg viewBox="0 0 20 16"><path d="M10 1v14l9-7zM1 1v14l9-7z"/></svg>10 sec</button></div>
+   <button type="button" class="sk j" aria-label="10 seconds front" onclick="jump(10)"><svg viewBox="0 0 20 16"><path d="M10 1v14l9-7zM1 1v14l9-7z"/></svg>10 sec</button>
+   <button type="button" class="sk n" aria-label="Next song" onclick="otherSong(1)"><svg viewBox="0 0 20 16"><path d="M2 1v14l12-7zM15 1h3v14h-3z"/></svg>Next</button></div>
  </div>
  <button type="button" class="btn" id="pick1" onclick="pickPlaying()"></button>
 </div>
@@ -362,11 +366,11 @@ function loadYT() {
 window.onYouTubeIframeAPIReady = function () { if (P.open && P.want) startYT(); };
 
 function openPlayer(s, c, lang) {
-  P.song = s; P.c = c; P.lang = lang; P.goalAt = 0; P.drag = false; P.ad = false; $('pctl').style.opacity = ''; P.want = ytId(s.link);
+  P.song = s; P.c = c; P.lang = lang; P.goalAt = 0; P.drag = false; P.ad = false; $('pctl').classList.remove('ad'); P.want = ytId(s.link);
   var ig = igCode(s.link);
   $('pTitle').textContent = s.title;
   $('pSub').textContent = [s.channel, lang].filter(Boolean).join(' · ');
-  $('pmsg').classList.add('hide'); $('pctl').classList.toggle('hide', !P.want); $('vid').classList.toggle('hide', !P.want && !ig); $('vid').classList.toggle('ig', !P.want);
+  $('pmsg').classList.add('hide'); $('pctl').classList.toggle('off', !P.want); $('vid').classList.toggle('hide', !P.want && !ig); $('vid').classList.toggle('ig', !P.want);
   $('pp').innerHTML = I_PLAY; setTime(0, 0); pickLabel();
   $('shade').classList.remove('hide'); $('sheet').classList.remove('hide'); $('sheet').scrollTop = 0; document.body.style.overflow = 'hidden';
   // the phone's Back button closes the player, not the whole page
@@ -397,7 +401,7 @@ function startYT() {
         if (e.data === 1) { clearTimeout(P.wait); $('pmsg').classList.add('hide'); }
         $('pp').innerHTML = e.data === 1 || e.data === 3 ? I_PAUSE : I_PLAY;
       },
-      onError: function () { if (P.open && P.want) { $('pctl').classList.add('hide'); playerMsg('The owner of this song does not allow it to play here.'); } }
+      onError: function () { if (P.open && P.want) { $('pctl').classList.add('off'); playerMsg('The owner of this song does not allow it to play here.'); } }
     }
   });
 }
@@ -428,7 +432,7 @@ function tickSong() {
 }
 function setAd(on) {
   if (P.ad === on) return;
-  P.ad = on; $('pctl').style.opacity = on ? .35 : '';
+  P.ad = on; $('pctl').classList.toggle('ad', on);
   if (on) { clearTimeout(P.wait); P.drag = false; $('pmsg').textContent = 'YouTube is showing an ad. Press Skip on the video when you see it, then the song starts.'; }
   $('pmsg').classList.toggle('hide', !on);
 }
@@ -437,6 +441,11 @@ function seekSong(t) {
   var all = P.yt.getDuration() || 0; if (!all) return;
   P.goal = Math.max(0, Math.min(all - 1, t)); P.goalAt = Date.now();
   P.yt.seekTo(P.goal, true); setTime(P.goal, all);
+}
+// next / previous song of the same language; after the last one comes the first
+function otherSong(d) {
+  var a = S.songs[P.lang] || [], i = a.map(function (x) { return x.link; }).indexOf(P.song.link);
+  if (a.length > 1) openPlayer(a[(i + d + a.length) % a.length], P.c, P.lang);
 }
 function jump(d) { if (P.ready && !P.ad) seekSong(songPos() + d); }
 function playPause() { if (!P.ready || P.ad) return; if (P.yt.getPlayerState() === 1) P.yt.pauseVideo(); else P.yt.playVideo(); }
