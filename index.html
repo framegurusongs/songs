@@ -55,7 +55,7 @@ h1{font-size:28px;font-weight:600}
 .ownbox{display:block;margin:14px 0 16px;padding:13px 14px 14px;border-radius:18px;border:1.5px solid #f28c28;background:rgba(242,140,40,.13);box-shadow:0 0 22px rgba(242,140,40,.18)}
 .ownbox b{display:block;font-size:13px;font-weight:600;color:#fff;margin-bottom:9px}
 .own{font-size:15px;padding:12px 14px;border-color:rgba(255,255,255,.35);background:rgba(0,0,0,.35)}.own::placeholder{color:rgba(255,255,255,.62)}
-.done{text-align:center;padding:40px 22px}
+.done{text-align:center;padding:32px 22px}
 .done .tick{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;background:#fff;color:#0b0b0f;font-size:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(255,255,255,.35)}
 .empty{font-size:13px;padding:10px 4px}
 .song .bx{width:22px;height:22px;flex:none;border:2px solid rgba(255,255,255,.45);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#0b0b0f}
@@ -68,6 +68,13 @@ h1{font-size:28px;font-weight:600}
 @keyframes eq{0%,100%{height:10px}50%{height:44px}}
 .song .play{width:38px;height:38px;background:none;cursor:pointer;padding:0;font:inherit}
 .play svg{width:14px;height:14px;fill:currentColor}.play.now{background:#f28c28;border-color:#f28c28;color:#0b0b0f}
+.saved{display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.4;padding:11px 14px;margin:0 0 12px;border-radius:14px;border:1px solid rgba(70,210,120,.55);background:rgba(70,210,120,.14)}.saved b{color:#7be8a2;font-size:17px}
+.wa{display:block;width:100%;text-align:center;font-size:15px;font-weight:700;padding:14px;border-radius:16px;background:#25d366;color:#06210f;text-decoration:none}
+.wa.line{background:none;border:1.5px solid #25d366;color:#5fe394;padding:11px;font-size:14px}
+.tag{display:table;font-style:normal;font-size:11px;font-weight:700;color:#0b0b0f;background:#f28c28;border-radius:99px;padding:2px 9px;margin-top:4px}
+#part{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 12px;padding:11px 14px;border-radius:14px;border:1.5px solid #f28c28;background:rgba(242,140,40,.13);font:inherit;font-size:14px;font-weight:600;color:#fff;cursor:pointer}
+#part span{font-size:12px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.12)}
+#pctl.off~#part{display:none}#pctl.ad~#part{opacity:.35}
 /* player: opens over the bottom of the page. YouTube rule: its video stays visible (200 px or more) and nothing sits on top of it */
 #shade,.shade{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10}
 #sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:460px;max-height:100%;overflow-y:auto;z-index:11;padding:14px 16px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#17171c;border-top:1px solid rgba(255,255,255,.22);box-shadow:0 -18px 50px rgba(0,0,0,.8);animation:up .22s ease-out}
@@ -133,6 +140,7 @@ h1{font-size:28px;font-weight:600}
    <div class="muted" style="font-size:13px" id="stepNo"></div>
    <h1 id="evName"></h1>
    <div class="muted" style="font-size:13px;margin:2px 0 14px" id="evHint"></div>
+   <div id="wb" class="saved hide"><b>&#10003;</b><span id="wbTxt"></span></div>
    <div id="cards"></div>
   </div>
   <div class="err" id="sendErr"></div>
@@ -148,6 +156,9 @@ h1{font-size:28px;font-weight:600}
    <div class="yn" data-q="approve"><button type="button" class="pill">Yes</button><button type="button" class="pill">No</button></div></div>
   <div class="glass card q">The editor may cut or change parts of the song to match the video. Is that okay?
    <div class="yn" data-q="edits"><button type="button" class="pill">Yes</button><button type="button" class="pill">No</button></div></div>
+  <div class="glass card"><div class="lb">Your songs</div><div id="askSum"></div>
+   <div style="font-size:14px;line-height:1.5;margin:14px 0 10px">Need to ask your partner or family? <span class="muted">(Optional)</span></div>
+   <a class="wa line" id="askWa" target="_blank" rel="noopener">Ask on WhatsApp</a></div>
   <div class="err" id="askErr"></div>
   <div style="display:flex;gap:10px"><button class="btn2" style="flex:0 0 auto" onclick="backToSongs()">Back</button><button class="btn" onclick="toNote()">Next</button></div>
  </div>
@@ -177,6 +188,11 @@ h1{font-size:28px;font-weight:600}
   <div class="glass done"><div class="tick">&#10003;</div>
    <div style="font-size:22px;font-weight:600;margin-bottom:8px">Songs sent</div>
    <div class="muted" style="font-size:14px;line-height:1.6">Thank you. FrameGuru Production has your songs.</div>
+  </div>
+  <div id="mine" class="hide" style="margin-top:14px">
+   <div class="glass card"><div class="lb">Your songs</div><div id="doneSum"></div></div>
+   <div class="glass card" id="doneNote"><div class="lb">Your note</div><div id="doneNoteTxt" style="font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere"></div></div>
+   <a class="wa" id="doneWa" target="_blank" rel="noopener">Send a copy to my WhatsApp</a>
   </div>
   <div style="text-align:center;margin-top:20px"><button type="button" class="hbtn" onclick="openHelp()"><b>?</b>Help center</button></div>
  </div>
@@ -214,6 +230,7 @@ h1{font-size:28px;font-weight:600}
    <button type="button" class="sk j" aria-label="10 seconds front" onclick="jump(10)"><svg viewBox="0 0 20 16"><path d="M10 1v14l9-7zM1 1v14l9-7z"/></svg>10 sec</button>
    <button type="button" class="sk n" aria-label="Next song" onclick="otherSong(1)"><svg viewBox="0 0 20 16"><path d="M2 1v14l12-7zM15 1h3v14h-3z"/></svg>Next</button></div>
  </div>
+ <button type="button" id="part" onclick="usePart()"></button>
  <button type="button" class="btn" id="pick1" onclick="pickPlaying()"></button>
 </div>
 
@@ -237,7 +254,7 @@ var google = { script: { run: (function () {
 })() } };
 </script>
 <script>
-var S = null, chosen = {}, MAX = 3;   // chosen[event] = {event, language (tab shown), songs:[{title, link, language}], own, ownLang}
+var S = null, chosen = {}, MAX = 3;   // chosen[event] = {event, language (tab shown), songs:[{title, link, language}], own, ownLang, parts:{link: seconds}}
 
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function show(id) { ['login', 'pick', 'ask', 'note', 'sending', 'done'].forEach(function (x) { document.getElementById(x).classList.toggle('hide', x !== id); }); window.scrollTo(0, 0); }
@@ -251,17 +268,53 @@ function login(ev) {
   if (!n) { er.textContent = 'Type your name.'; return; }
   var b = document.getElementById('go'); b.disabled = true; b.textContent = 'Opening...';
   google.script.run.withSuccessHandler(function (d) {
-    if (d.locked) { show('done'); return; }
+    if (d.locked) { dropDraft(d.id); showDone(d.picks || [], d.note || ''); return; }
     S = d; S.typedName = n; chosen = {}; step = -1; document.getElementById('noteTxt').value = ''; loadYT();
     (d.picks || []).forEach(function (p) {
-      var c = chosen[p.event] = chosen[p.event] || { event: p.event, language: p.language, songs: [], own: '', ownLang: '' };
+      var c = chosen[p.event] = chosen[p.event] || { event: p.event, language: p.language, songs: [], own: '', ownLang: '', parts: {} };
       if (p.own) { c.own = p.link; c.ownLang = p.language; } else c.songs.push({ title: p.title, link: p.link, language: p.language });
     });
+    loadDraft();
     document.getElementById('hello').textContent = d.name;
     tick(); show('pick'); renderStep();
   }).withFailureHandler(function (e) {
     er.textContent = String(e.message || e).replace(/^Error:\s*/, ''); b.disabled = false; b.textContent = 'Open my songs';
   }).clientLogin(n, id);
+}
+
+// ---------- picks are kept on this phone until Submit, so closing the page loses nothing ----------
+var DRAFT = 'fgsongs_', sent = false, wbStep = null;
+function saveDraft() {
+  if (!S || sent) return;
+  try { localStorage.setItem(DRAFT + S.id, JSON.stringify({ name: S.typedName, id: S.id, expires: S.expires, step: step, chosen: chosen, note: $('noteTxt').value })); } catch (e) { /* private mode: works as before, without saving */ }
+}
+function dropDraft(id) { try { localStorage.removeItem(DRAFT + id); } catch (e) { } }
+// every draft whose ID still works; old ones are cleaned away
+function drafts() {
+  var a = [];
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf(DRAFT) !== 0) return;
+      var d = null; try { d = JSON.parse(localStorage.getItem(k)); } catch (e) { }
+      if (d && d.expires > Date.now()) a.push(d); else localStorage.removeItem(k);
+    });
+  } catch (e) { }
+  return a;
+}
+function loadDraft() {
+  wbStep = null; sent = false;
+  var d = drafts().filter(function (x) { return x.id === S.id; })[0], n = 0;
+  if (!d || !d.chosen) return;
+  chosen = {};
+  S.events.forEach(function (ev) {
+    var o = d.chosen[ev]; if (!o) return;
+    var c = chosen[ev] = { event: ev, language: S.langs.indexOf(o.language) < 0 ? S.langs[0] : o.language, songs: (o.songs || []).slice(0, MAX), own: o.own || '', ownLang: o.ownLang || '', parts: o.parts || {} };
+    n += count(c);
+  });
+  $('noteTxt').value = d.note || '';
+  if (!n) return;
+  step = Math.max(0, Math.min(d.step || 0, evList().length - 1)); wbStep = step;
+  $('wbTxt').textContent = 'Welcome back. Your ' + (n === 1 ? 'song is' : n + ' songs are') + ' saved.';
 }
 
 function tick() {
@@ -288,6 +341,7 @@ function renderStep() {
   var ev = evs[step];
   document.getElementById('stepNo').textContent = 'Event ' + (step + 1) + ' of ' + evs.length;
   document.getElementById('evName').textContent = ev;
+  $('wb').classList.toggle('hide', wbStep !== step);
   renderCards();
 }
 
@@ -300,13 +354,13 @@ function go(d) {
       if (!count(c)) { er.textContent = 'Tick at least one song for ' + c.event + '.'; return; }
       if (c.own && !/^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be|instagram\.com)\//i.test(c.own)) { er.textContent = 'Your own link must be a YouTube or Instagram link.'; return; }
     }
-    if (step + 1 >= evs.length) { answers = {}; renderAnswers(); show('ask'); return; }
+    if (step + 1 >= evs.length) { answers = {}; renderAnswers(); showAsk(); return; }
   }
-  step = Math.max(-1, step + d);
-  renderStep(); window.scrollTo(0, 0);
+  step = Math.max(-1, step + d); wbStep = null;
+  renderStep(); saveDraft(); window.scrollTo(0, 0);
 }
 
-function backToSongs() { step = evList().length - 1; show('pick'); renderStep(); }
+function backToSongs() { wbStep = null; step = evList().length - 1; show('pick'); renderStep(); }
 
 function renderEvents() {
   var box = document.getElementById('events'); box.innerHTML = '';
@@ -314,8 +368,8 @@ function renderEvents() {
     var p = el('button', 'pill' + (chosen[ev] ? ' on' : ''), ev);
     p.type = 'button';
     p.onclick = function () {
-      if (chosen[ev]) delete chosen[ev]; else chosen[ev] = { event: ev, language: S.langs[0], songs: [], own: '', ownLang: '' };
-      renderEvents();
+      if (chosen[ev]) delete chosen[ev]; else chosen[ev] = { event: ev, language: S.langs[0], songs: [], own: '', ownLang: '', parts: {} };
+      renderEvents(); saveDraft();
     };
     box.appendChild(p);
   });
@@ -358,7 +412,7 @@ function renderCards() {
   own.oninput = function () {
     var v = own.value.trim();
     if (v && !c.own && c.songs.length >= MAX) { own.value = ''; alert('You already ticked ' + MAX + ' songs for ' + ev + '. Untick one to add your own link.'); return; }
-    c.own = v; c.ownLang = v ? c.language : '';
+    c.own = v; c.ownLang = v ? c.language : ''; saveDraft();
     document.getElementById('evHint').textContent = 'Press ▶ to listen. Tick the songs you want · ' + count(c) + ' of ' + MAX;
   };
   box.appendChild(card);
@@ -367,6 +421,7 @@ function renderCards() {
   box.appendChild(ob);
   // same event and language: stay at the same place in the list
   var now = ev + c.language; if (was === now) list.scrollTop = keep; box.setAttribute('data-l', now);
+  saveDraft();
 }
 
 // tick or untick one song; false = already 3 songs
@@ -400,7 +455,7 @@ function openPlayer(s, c, lang) {
   $('pTitle').textContent = s.title;
   $('pSub').textContent = [s.channel, lang].filter(Boolean).join(' · ');
   $('pmsg').classList.add('hide'); $('pctl').classList.toggle('off', !P.want); $('vid').classList.toggle('hide', !P.want && !ig); $('vid').classList.toggle('ig', !P.want);
-  $('pp').innerHTML = I_PLAY; setTime(0, 0); pickLabel();
+  $('pp').innerHTML = I_PLAY; setTime(0, 0); pickLabel(); partLabel();
   $('shade').classList.remove('hide'); $('sheet').classList.remove('hide'); $('sheet').scrollTop = 0; document.body.style.overflow = 'hidden';
   // the phone's Back button closes the player, not the whole page
   if (!P.open) { P.open = true; try { history.pushState({ player: 1 }, ''); } catch (e) { P.noHist = true; } }
@@ -481,6 +536,20 @@ function playPause() { if (!P.ready || P.ad) return; if (P.yt.getPlayerState() =
 $('seek').oninput = function () { if (!P.ready || P.ad) return; P.drag = true; setTime(+this.value, P.yt.getDuration() || 0); };
 $('seek').onchange = function () { P.drag = false; seekSong(+this.value); };
 
+// the client taps once at the part they love: that second is saved with the song
+function partOf(c, link) { var n = c.parts && c.parts[link]; return typeof n === 'number' ? n : ''; }
+function partLabel() {
+  var n = partOf(P.c, P.song.link), b = $('part');
+  b.textContent = n === '' ? '♥ Use this part (optional)' : '♥ Use this part: from ' + mmss(n);
+  b.appendChild(el('span', '', n === '' ? 'Tap' : 'Remove'));
+}
+function usePart() {
+  var c = P.c, l = P.song.link; c.parts = c.parts || {};
+  if (partOf(c, l) !== '') delete c.parts[l];
+  else { if (!P.ready || P.ad || !P.yt.getDuration()) return; c.parts[l] = Math.floor(songPos()); }
+  partLabel(); saveDraft();
+}
+
 function pickLabel() { $('pick1').textContent = isOn(P.c, P.song) ? '✓ Chosen (press to remove)' : 'Choose this song'; }
 function pickPlaying() {
   var was = isOn(P.c, P.song);
@@ -512,17 +581,42 @@ function toNote() {
   var er = document.getElementById('askErr'); er.textContent = '';
   if (!answers.approve || !answers.edits) { er.textContent = 'Answer both questions.'; return; }
   if (answers.approve === 'No') { backToSongs(); document.getElementById('sendErr').textContent = 'Change your songs, then press Next again.'; return; }
-  var box = document.getElementById('sum'); box.innerHTML = '';
-  songList().forEach(function (p) { var r = el('div', 'r'); r.appendChild(el('span', '', p.own ? 'Your own link' : p.title)); r.appendChild(el('em', '', p.event)); box.appendChild(r); });
+  fillSongs('sum', songList());
   document.getElementById('noteErr').textContent = '';
   show('note');
+}
+function fillSongs(id, list) {
+  var box = $(id); box.innerHTML = '';
+  list.forEach(function (p) {
+    var r = el('div', 'r'), t = el('span', '', p.own ? 'Your own link' : p.title);
+    if (p.from !== '' && p.from != null) t.appendChild(el('i', 'tag', 'Use from ' + mmss(p.from)));
+    r.appendChild(t); r.appendChild(el('em', '', p.event)); box.appendChild(r);
+  });
+}
+// WhatsApp opens with the text ready; the client chooses who gets it. The ID is never in it.
+function waLink(head, list, note) {
+  var t = head, ev = '', i = 0;
+  list.forEach(function (p) {
+    if (p.event !== ev) { ev = p.event; i = 0; t += '\n\n*' + ev + '*'; }
+    t += '\n' + (++i) + '. ' + (p.own ? 'Own link' : p.title) + (p.from !== '' && p.from != null ? ' (from ' + mmss(p.from) + ')' : '') + '\n' + p.link;
+  });
+  return 'https://wa.me/?text=' + encodeURIComponent(t + (note ? '\n\n*Note*\n' + note : ''));
+}
+function showAsk() {
+  var l = songList(); fillSongs('askSum', l);
+  $('askWa').href = waLink('Our wedding film songs. Which do you like?', l); show('ask');
+}
+function showDone(list, note) {
+  fillSongs('doneSum', list); $('doneNoteTxt').textContent = note;
+  $('doneNote').classList.toggle('hide', !note); $('mine').classList.toggle('hide', !list.length);
+  $('doneWa').href = waLink('My wedding film songs - FrameGuru Production', list, note); show('done');
 }
 function songList() {
   var list = [];
   evList().forEach(function (ev) {
     var c = chosen[ev];
-    c.songs.forEach(function (s) { list.push({ event: c.event, language: s.language, title: s.title, link: s.link, own: false }); });
-    if (c.own) list.push({ event: c.event, language: c.ownLang || c.language, title: 'Own link', link: c.own, own: true });
+    c.songs.forEach(function (s) { list.push({ event: c.event, language: s.language, title: s.title, link: s.link, own: false, from: partOf(c, s.link) }); });
+    if (c.own) list.push({ event: c.event, language: c.ownLang || c.language, title: 'Own link', link: c.own, own: true, from: '' });
   });
   return list;
 }
@@ -541,10 +635,14 @@ function renderAnswers() {
 function submitSongs() {
   var er = document.getElementById('noteErr'); er.textContent = '';
   answers.note = document.getElementById('noteTxt').value.trim();
-  show('sending');
-  google.script.run.withSuccessHandler(function () { show('done'); })
+  var list = songList(); show('sending');
+  google.script.run.withSuccessHandler(function () { sent = true; dropDraft(S.id); showDone(list, answers.note); })
     .withFailureHandler(function (e) { show('note'); er.textContent = String(e.message || e).replace(/^Error:\s*/, ''); })
-    .clientSubmit(S.typedName, S.id, songList(), answers);
+    .clientSubmit(S.typedName, S.id, list, answers);
 }
+
+$('noteTxt').addEventListener('input', saveDraft);
+// back on the same phone: name and ID are already filled in
+(function () { var d = drafts(); if (d.length === 1 && !$('cid').value) { $('nm').value = d[0].name || ''; $('cid').value = String(d[0].id).replace(/^FG-/, ''); } })();
 </script>
 </body></html>
