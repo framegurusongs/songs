@@ -51,7 +51,9 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.35)}
 h1{font-size:28px;font-weight:600}
 .card{padding:16px;margin-bottom:14px}
 .ev-title{font-size:18px;font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.own{font-size:14px;padding:11px 14px;border-style:dashed;margin-top:4px}
+.ownbox{display:block;margin:14px 0 16px;padding:13px 14px 14px;border-radius:18px;border:1.5px solid #f28c28;background:rgba(242,140,40,.13);box-shadow:0 0 22px rgba(242,140,40,.18)}
+.ownbox b{display:block;font-size:14px;font-weight:600;color:#fff;margin-bottom:9px}
+.own{font-size:15px;padding:12px 14px;border-color:rgba(255,255,255,.35);background:rgba(0,0,0,.35)}.own::placeholder{color:rgba(255,255,255,.62)}
 .done{text-align:center;padding:40px 22px}
 .done .tick{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;background:#fff;color:#0b0b0f;font-size:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(255,255,255,.35)}
 .empty{font-size:13px;padding:10px 4px}
@@ -187,7 +189,7 @@ h1{font-size:28px;font-weight:600}
  <details><summary>My ID is not working</summary><p>Check the 5 letters after FG-. The ID works for 24 hours only. After that, contact us for a new ID.</p></details>
  <details><summary>How many songs can I pick?</summary><p>Up to 3 songs for each event. You can mix languages.</p></details>
  <details><summary>How do I listen to a song?</summary><p>Press &#9654; next to the song. It plays on this page. YouTube may show an ad first. Press Skip on the video when you see it.</p></details>
- <details><summary>My song is not in the list</summary><p>Paste its YouTube or Instagram link in the box under the song list.</p></details>
+ <details><summary>My song is not in the list</summary><p>Paste its YouTube or Instagram link in the orange box above the Next button.</p></details>
  <details><summary>Can I change my songs after I submit?</summary><p>No. The songs are final after you submit. If there is a problem, contact us.</p></details>
  <details><summary>Will the full song be in my video?</summary><p>The editor may cut or change parts of the song to match your video. We ask you about this before you submit.</p></details>
  <details><summary>What can I write in the note?</summary><p>Anything you want in your video. For example, moments to keep, people to show more, or slow motion. You can write in any language.</p></details>
@@ -350,7 +352,7 @@ function renderCards() {
     list.appendChild(row);
   });
   card.appendChild(list);
-  var own = el('input', 'own'); own.placeholder = '+ Or paste your own YouTube / Instagram link';
+  var own = el('input', 'own'); own.placeholder = 'Paste link here';
   if (c.own) own.value = c.own;
   own.oninput = function () {
     var v = own.value.trim();
@@ -358,8 +360,10 @@ function renderCards() {
     c.own = v; c.ownLang = v ? c.language : '';
     document.getElementById('evHint').textContent = 'Press ▶ to listen. Tick the songs you want · ' + count(c) + ' of ' + MAX;
   };
-  card.appendChild(own);
   box.appendChild(card);
+  // the client's own link: its own highlighted box, right above Next
+  var ob = el('label', 'ownbox'); ob.appendChild(el('b', '', '+ Or paste your own YouTube / Instagram link')); ob.appendChild(own);
+  box.appendChild(ob);
   // same event and language: stay at the same place in the list
   var now = ev + c.language; if (was === now) list.scrollTop = keep; box.setAttribute('data-l', now);
 }
